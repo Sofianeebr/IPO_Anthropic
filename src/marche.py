@@ -9,25 +9,18 @@ RACINE = Path(__file__).resolve().parents[1]
 CHEMIN_COURS = RACINE / "data" / "cours_ANT.csv"
 
 
-<<<<<<< HEAD
-def telecharger_cours(ticker="ANT", debut="2026-11-19", chemin=CHEMIN_COURS):
-=======
 def chemin_cours(ticker):
     """Fichier local des cours d'un titre (par exemple data/cours_SPCX.csv)."""
     return RACINE / "data" / f"cours_{ticker}.csv"
 
 
 def telecharger_cours(ticker="ANT", debut="2026-11-19", chemin=None):
->>>>>>> 4b2fb6d06094d013f6539c3a64f4024736e133f5
     """Télécharge les cours quotidiens avec yfinance et les enregistre dans un CSV.
 
     Si le téléchargement échoue (yfinance indisponible, action pas encore cotée),
     on relit la dernière copie enregistrée, pour que les résultats restent reproductibles.
     """
-<<<<<<< HEAD
-=======
     chemin = chemin or chemin_cours(ticker)
->>>>>>> 4b2fb6d06094d013f6539c3a64f4024736e133f5
     try:
         import yfinance as yf
 
@@ -47,11 +40,7 @@ def telecharger_cours(ticker="ANT", debut="2026-11-19", chemin=None):
 
 
 def charger_cours(chemin=CHEMIN_COURS):
-<<<<<<< HEAD
-    """Relit les cours enregistrés en local."""
-=======
     """Relit les cours enregistrés en local (chemin ou fichier d'un ticker)."""
->>>>>>> 4b2fb6d06094d013f6539c3a64f4024736e133f5
     return pd.read_csv(chemin, index_col=0, parse_dates=True)
 
 

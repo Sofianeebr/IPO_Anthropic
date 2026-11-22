@@ -13,12 +13,9 @@ sys.path.insert(0, str(RACINE / "src"))
 from donnees import charger_prospectus  # noqa: E402
 from gouvernance import repartition, voix_des_cofondateurs  # noqa: E402
 from valorisation import actions_diluees, actions_non_diluees, capitalisation  # noqa: E402
-<<<<<<< HEAD
-=======
 from finances import (bfr_exploitation, charger_bilan, charger_etats, charger_trimestres,  # noqa: E402
                       chiffre_affaires_annuel, diagnostic)
 from comparaison import parcours_depuis_ipo, tableau_comparatif  # noqa: E402
->>>>>>> 4b2fb6d06094d013f6539c3a64f4024736e133f5
 
 BLEU, ORANGE, GRIS = "#38BDF8", "#F59E0B", "#64748B"
 TURQUOISE = "#2DD4BF"
@@ -76,40 +73,25 @@ st.title("Analyse de l'IPO d'Anthropic")
 st.markdown(
     '<div class="sous-titre">Combien vaut Anthropic, qui décide, et quelles actions pourront arriver sur le marché.</div>'
     '<span class="badge">Nasdaq <b>ANT</b></span>'
-<<<<<<< HEAD
-    '<span class="badge">Fourchette <b>70 à 78 $</b></span>'
-    '<span class="badge">825 M d\'actions offertes</span>'
-    '<span class="badge">Source <b>S-1/A n°2</b> du 10/11/2026</span>',
-=======
     '<span class="badge">Prix final <b>83 $</b> (fourchette 70 à 78 $)</span>'
     '<span class="badge">980 M d\'actions offertes</span>'
     '<span class="badge">1er jour <b>+17,1 %</b></span>'
     '<span class="badge">Sources <b>S-1/A n°2</b> et <b>424B4</b></span>',
->>>>>>> 4b2fb6d06094d013f6539c3a64f4024736e133f5
     unsafe_allow_html=True,
 )
 st.caption("Projet pédagogique, pas un conseil en investissement.")
 
 donnees = charger_prospectus(RACINE / "data" / "prospectus.csv")
-<<<<<<< HEAD
-onglet_valo, onglet_pouvoir, onglet_ventes = st.tabs(
-    ["Valorisation selon le prix", "Qui décide ?", "Ventes futures"]
-=======
 definitif = charger_prospectus(RACINE / "data" / "ipo_definitive.csv")
 comparatif = tableau_comparatif()
 onglet_valo, onglet_jour, onglet_fi, onglet_pouvoir, onglet_ventes, onglet_spcx = st.tabs(
     ["Valorisation selon le prix", "Prix final et premier jour", "Diagnostic financier",
      "Qui décide ?", "Ventes futures", "Comparaison avec SpaceX"]
->>>>>>> 4b2fb6d06094d013f6539c3a64f4024736e133f5
 )
 
 # ---------------------------------------------------------------- Valorisation
 with onglet_valo:
-<<<<<<< HEAD
-    prix = st.slider("Prix de l'IPO (dollars par action)", 60.0, 100.0, 74.0, 0.5)
-=======
     prix = st.slider("Prix de l'IPO (dollars par action)", 60.0, 100.0, 83.0, 0.5)
->>>>>>> 4b2fb6d06094d013f6539c3a64f4024736e133f5
     nb_nd, nb_d = actions_non_diluees(prix, donnees), actions_diluees(prix, donnees)
     c1, c2, c3, c4 = st.columns(4)
     c1.metric("Capitalisation, base non diluée", f"{capitalisation(prix, nb_nd) / 1e9:,.0f} Md$")
@@ -136,25 +118,18 @@ with onglet_valo:
                              fill="tonexty", fillcolor="rgba(245,158,11,0.08)",
                              hovertemplate="%{y:,.0f} Md$<extra>diluée</extra>"))
     fig.add_vline(x=prix, line_dash="dot", line_color=TURQUOISE, line_width=1.5)
-<<<<<<< HEAD
-=======
     fig.add_trace(go.Scatter(
         x=[83, 83], y=[comparatif.loc["capitalisation_base_ipo", "ANT"] / 1e9, comparatif.loc["capitalisation_diluee_ipo", "ANT"] / 1e9],
         mode="markers", name="Réel (424B4, 83 $)", marker=dict(color="#F8FAFC", size=10, symbol="diamond"),
         hovertemplate="%{y:,.0f} Md$<extra>424B4</extra>"))
->>>>>>> 4b2fb6d06094d013f6539c3a64f4024736e133f5
     fig.update_layout(xaxis_title="Prix de l'IPO ($)", yaxis_title="Capitalisation (milliards de $)", hovermode="x unified")
     mise_en_forme(fig, 450)
     st.plotly_chart(fig, width="stretch")
     st.markdown(
         "<p class='note'>La base diluée ajoute environ 4,9 milliards d'actions (stock-options après méthode du rachat d'actions, "
         "RSU, dette convertible, plans liés aux dons des salariés). Chaque dollar de prix ajoute environ "
-<<<<<<< HEAD
-        "18 milliards de dollars de capitalisation diluée.</p>", unsafe_allow_html=True
-=======
         "18 milliards de dollars de capitalisation diluée. Les courbes viennent du modèle construit sur le S-1/A ; "
         "les losanges blancs sont les chiffres réels du prospectus définitif, un peu au-dessus car l'offre a été augmentée de 155 millions d'actions.</p>", unsafe_allow_html=True
->>>>>>> 4b2fb6d06094d013f6539c3a64f4024736e133f5
     )
 
 # ---------------------------------------------------------------- Qui décide ?
@@ -207,15 +182,9 @@ with onglet_ventes:
     lockup = calendrier[~calendrier["evenement"].str.startswith("Placement privé")].sort_values("date_estimee")
     lockup["cumul_milliards"] = lockup["actions_millions"].cumsum() / 1000
     m1, m2, m3 = st.columns(3)
-<<<<<<< HEAD
-    m1.metric("Actions mises en vente lors de l'IPO", "0,83 Md")
-    m2.metric("Actions débloquées progressivement", f"{lockup['actions_millions'].sum() / 1000:.1f} Md")
-    m3.metric("Débloquées dès le premier jour", "0,32 Md", "38 % des actions de l'IPO", delta_color="off")
-=======
     m1.metric("Actions mises en vente lors de l'IPO", "0,98 Md", "424B4", delta_color="off")
     m2.metric("Actions débloquées progressivement", f"{lockup['actions_millions'].sum() / 1000:.1f} Md")
     m3.metric("Débloquées dès le premier jour", "0,32 Md", "environ 33 % des actions de l'IPO", delta_color="off")
->>>>>>> 4b2fb6d06094d013f6539c3a64f4024736e133f5
 
     fig3 = go.Figure()
     fig3.add_trace(go.Scatter(x=lockup["date_estimee"], y=lockup["cumul_milliards"], line_shape="hv",
@@ -223,11 +192,7 @@ with onglet_ventes:
                               fill="tozeroy", fillcolor="rgba(245,158,11,0.10)",
                               customdata=lockup[["evenement", "actions_millions"]],
                               hovertemplate="%{customdata[0]}<br>+%{customdata[1]} millions<br>cumul %{y:.1f} Md<extra></extra>"))
-<<<<<<< HEAD
-    fig3.add_hline(y=0.825, line_dash="dot", line_color=BLEU, annotation_text="actions vendues lors de l'IPO",
-=======
     fig3.add_hline(y=0.98, line_dash="dot", line_color=BLEU, annotation_text="actions vendues lors de l'IPO",
->>>>>>> 4b2fb6d06094d013f6539c3a64f4024736e133f5
                    annotation_font_color=BLEU)
     fig3.add_vrect(x0="2027-05-01", x1="2027-05-20", fillcolor=TURQUOISE, opacity=0.12, line_width=0,
                    annotation_text="mai 2027 : fin du lock-up de 180 jours et ventes possibles pour Google",
@@ -238,8 +203,6 @@ with onglet_ventes:
     st.caption("Dates estimées à partir des règles du prospectus (certaines dépendent des dates de publication des résultats).")
     st.info("La simulation de l'impact d'une vente sur le cours sera ajoutée après la cotation, "
             "à partir du volume et de la volatilité réels de l'action ANT.")
-<<<<<<< HEAD
-=======
 
 # ---------------------------------------------------------------- Prix final et premier jour
 with onglet_jour:
@@ -381,4 +344,3 @@ with onglet_spcx:
         "Anthropic loue sa capacité de calcul et porte 900,9 Md$ d'engagements hors bilan. "
         "Cinq mois après son IPO, SpaceX cote à peu près son prix d'introduction après être montée à +57 %. "
         "Détail dans docs/05_comparaison_spacex.md.</p>", unsafe_allow_html=True)
->>>>>>> 4b2fb6d06094d013f6539c3a64f4024736e133f5
