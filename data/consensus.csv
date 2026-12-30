@@ -1,0 +1,7 @@
+indicateur,valeur,unite,source
+ant_ca_2026e,53.78,milliards de dollars,consensus yfinance au 29/12/2026
+ant_ca_2027e,133.59,milliards de dollars,consensus yfinance au 29/12/2026
+taux_10_ans,0.05064,taux,"rendement 10 ans américain (^TNX), yfinance, 29/12/2026"
+tresorerie_30_09,131.845,milliards de dollars,"S-1/A n°2, trésorerie et placements"
+produit_net_ipo,117.0,milliards de dollars,"424B4, avec greenshoe et placement privé"
+dettes_location,2.81,milliards de dollars,"S-1/A n°2, bilan"

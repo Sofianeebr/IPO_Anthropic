@@ -31,16 +31,17 @@ def options_nettes(nb_options, prix_exercice, prix):
 
 # ---------- Anthropic ----------
 
-# La greenshoe d'Anthropic n'est pas encore confirmée comme exercée au 20/11/2026 : on l'exclut.
-# Celle de SpaceX a été exercée en totalité (communiqué du 15/06/2026) : on l'inclut.
+# Les deux greenshoes ont été exercées en totalité (communiqués d'Anthropic du 20/11/2026 et de SpaceX
+# du 15/06/2026) : on les inclut.
 
 def ant_actions_base(d):
-    return d["actions_total_apres_ipo"]
+    return d["actions_total_apres_ipo_avec_greenshoe"]
 
 
 def ant_actions_diluees(d):
     """Base diluée du tableau de dilution du 424B4. T et F exclues (pas de droits économiques)."""
-    return d["dil_actions_A_total"] + d["dil_actions_N_total"] + d["dil_options_nettes"] + d["dil_rsu_total"]
+    return (d["dil_actions_A_total"] + d["dil_actions_N_total"] + d["dil_options_nettes"] + d["dil_rsu_total"]
+            + d["actions_A_greenshoe"])
 
 
 # ---------- SpaceX ----------
@@ -84,7 +85,7 @@ def tableau_comparatif():
     lignes = {}
     for ticker, prix, base, dilue, ca12, flottant in [
         ("ANT", d["prix_ipo"], ant_actions_base(d), ant_actions_diluees(d), ca_ant_12m,
-         d["actions_A_offertes_total"]),
+         d["actions_A_offertes_total"] + d["actions_A_greenshoe"]),
         ("SPCX", s["prix_ipo"], spcx_actions_base(s), spcx_actions_diluees(s, s["prix_ipo"]), ca_spcx_12m,
          s["actions_A_offertes"] + s["actions_A_greenshoe"]),
     ]:
@@ -99,7 +100,7 @@ def tableau_comparatif():
             "flottant": flottant / base,
             "rendement_ouverture_j1": rendement(prix, jour["ouverture"]),
             "rendement_cloture_j1": rendement(prix, jour["cloture"]),
-            "argent_laisse_sur_la_table": argent_laisse_sur_la_table(prix, jour["cloture"], jour["actions_offertes"]),
+            "argent_laisse_sur_la_table": argent_laisse_sur_la_table(prix, jour["cloture"], flottant),
             "rotation_flottant_j1": jour["volume"] / flottant,
             "ca_12_derniers_mois": ca12 * 1e6,
             "capitalisation_diluee_sur_ca": prix * dilue / (ca12 * 1e6),

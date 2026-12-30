@@ -17,7 +17,7 @@ def test_options_hors_de_la_monnaie_sans_effet():
 
 def test_capitalisations_ipo():
     t = tableau_comparatif()
-    assert t.loc["capitalisation_diluee_ipo", "ANT"] == pytest.approx(1505.4e9, rel=1e-3)
+    assert t.loc["capitalisation_diluee_ipo", "ANT"] == pytest.approx(1517.6e9, rel=1e-3)
     assert t.loc["capitalisation_base_ipo", "SPCX"] == pytest.approx(1776.5e9, rel=1e-3)
 
 

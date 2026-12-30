@@ -16,6 +16,11 @@ from valorisation import actions_diluees, actions_non_diluees, capitalisation  #
 from finances import (bfr_exploitation, charger_bilan, charger_etats, charger_trimestres,  # noqa: E402
                       chiffre_affaires_annuel, diagnostic)
 from comparaison import parcours_depuis_ipo, tableau_comparatif  # noqa: E402
+from comparables import (dernier_cours, multiple_implicite, tableau_pairs, valorisation_par_pairs)  # noqa: E402
+from dcf import (cout_du_capital, facteur_ca_implicite, hypotheses, prix_pondere, prix_scenario, sensibilite)  # noqa: E402
+from marche import charger_cours, chemin_cours  # noqa: E402
+from suivi import rendement_anormal, rendements, resume  # noqa: E402
+from ventes import simulation  # noqa: E402
 
 BLEU, ORANGE, GRIS = "#38BDF8", "#F59E0B", "#64748B"
 TURQUOISE = "#2DD4BF"
@@ -74,7 +79,7 @@ st.markdown(
     '<div class="sous-titre">Combien vaut Anthropic, qui décide, et quelles actions pourront arriver sur le marché.</div>'
     '<span class="badge">Nasdaq <b>ANT</b></span>'
     '<span class="badge">Prix final <b>83 $</b> (fourchette 70 à 78 $)</span>'
-    '<span class="badge">980 M d\'actions offertes</span>'
+    '<span class="badge">1 127 M d\'actions vendues</span>'
     '<span class="badge">1er jour <b>+17,1 %</b></span>'
     '<span class="badge">Sources <b>S-1/A n°2</b> et <b>424B4</b></span>',
     unsafe_allow_html=True,
@@ -84,9 +89,9 @@ st.caption("Projet pédagogique, pas un conseil en investissement.")
 donnees = charger_prospectus(RACINE / "data" / "prospectus.csv")
 definitif = charger_prospectus(RACINE / "data" / "ipo_definitive.csv")
 comparatif = tableau_comparatif()
-onglet_valo, onglet_jour, onglet_fi, onglet_pouvoir, onglet_ventes, onglet_spcx = st.tabs(
-    ["Valorisation selon le prix", "Prix final et premier jour", "Diagnostic financier",
-     "Qui décide ?", "Ventes futures", "Comparaison avec SpaceX"]
+onglet_valo, onglet_jour, onglet_fi, onglet_dcf, onglet_suivi, onglet_pouvoir, onglet_ventes, onglet_spcx = st.tabs(
+    ["Valorisation selon le prix", "Prix final et premier jour", "Diagnostic financier", "Combien ça vaut ?",
+     "Depuis l'introduction", "Qui décide ?", "Ventes futures", "Comparaison avec SpaceX"]
 )
 
 # ---------------------------------------------------------------- Valorisation
@@ -129,7 +134,7 @@ with onglet_valo:
         "<p class='note'>La base diluée ajoute environ 4,9 milliards d'actions (stock-options après méthode du rachat d'actions, "
         "RSU, dette convertible, plans liés aux dons des salariés). Chaque dollar de prix ajoute environ "
         "18 milliards de dollars de capitalisation diluée. Les courbes viennent du modèle construit sur le S-1/A ; "
-        "les losanges blancs sont les chiffres réels du prospectus définitif, un peu au-dessus car l'offre a été augmentée de 155 millions d'actions.</p>", unsafe_allow_html=True
+        "les losanges blancs sont les chiffres réels du prospectus définitif, un peu au-dessus car l'offre a été augmentée de 155 millions d'actions, puis de 147 millions avec la greenshoe.</p>", unsafe_allow_html=True
     )
 
 # ---------------------------------------------------------------- Qui décide ?
@@ -149,10 +154,11 @@ with onglet_pouvoir:
     for colonne, nom, couleur in [("part_capital", "Part du capital", BLEU), ("part_voix", "Part des droits de vote", ORANGE)]:
         fig2.add_trace(go.Bar(y=ordre["groupe"], x=ordre[colonne] * 100, name=nom, orientation="h",
                               marker=dict(color=couleur, line=dict(width=0)),
-                              text=[f"{v:.1f} %" if v > 0.001 else "" for v in ordre[colonne]],
+                              text=[f"{v * 100:.1f} %" if v > 0.001 else "" for v in ordre[colonne]],
                               textposition="outside", cliponaxis=False,
                               hovertemplate="%{y}<br>" + nom + " : %{x:.1f} %<extra></extra>"))
-    fig2.update_layout(barmode="group", bargap=0.35, bargroupgap=0.08, xaxis_title="%")
+    fig2.update_layout(barmode="group", bargap=0.35, bargroupgap=0.08, xaxis_title="%", xaxis_range=[0, 58])
+    fig2.update_yaxes(automargin=True)
     mise_en_forme(fig2, 540)
     st.plotly_chart(fig2, width="stretch")
 
@@ -166,8 +172,8 @@ with onglet_pouvoir:
                "Le public n'en détient qu'environ 11 %, soit environ 5,5 % des voix.")
     st.markdown(
         "<p class='note'>Les actions N (Amazon, Google, partenaires du placement privé, fonds d'intérêt général) "
-        "représentent environ 43 % du capital **sans aucun droit de vote**. "
-        "Le pouvoir est attaché à deux actions sans valeur économique.</p>", unsafe_allow_html=True
+        "représentent environ 43 % du capital <b>sans aucun droit de vote</b>. "
+        "Le pouvoir est attaché à deux actions sans valeur économique. Parts calculées sur la base du S-1/A n°2 (74 $, sans greenshoe).</p>", unsafe_allow_html=True
     )
     with st.expander("Voir le tableau détaillé"):
         affichage = tableau[["groupe", "part_capital", "part_voix"]].copy()
@@ -182,9 +188,9 @@ with onglet_ventes:
     lockup = calendrier[~calendrier["evenement"].str.startswith("Placement privé")].sort_values("date_estimee")
     lockup["cumul_milliards"] = lockup["actions_millions"].cumsum() / 1000
     m1, m2, m3 = st.columns(3)
-    m1.metric("Actions mises en vente lors de l'IPO", "0,98 Md", "424B4", delta_color="off")
+    m1.metric("Actions mises en vente lors de l'IPO", "1,13 Md", "greenshoe comprise", delta_color="off")
     m2.metric("Actions débloquées progressivement", f"{lockup['actions_millions'].sum() / 1000:.1f} Md")
-    m3.metric("Débloquées dès le premier jour", "0,32 Md", "environ 33 % des actions de l'IPO", delta_color="off")
+    m3.metric("Débloquées dès le premier jour", "0,32 Md", "environ 28 % des actions de l'IPO", delta_color="off")
 
     fig3 = go.Figure()
     fig3.add_trace(go.Scatter(x=lockup["date_estimee"], y=lockup["cumul_milliards"], line_shape="hv",
@@ -192,7 +198,7 @@ with onglet_ventes:
                               fill="tozeroy", fillcolor="rgba(245,158,11,0.10)",
                               customdata=lockup[["evenement", "actions_millions"]],
                               hovertemplate="%{customdata[0]}<br>+%{customdata[1]} millions<br>cumul %{y:.1f} Md<extra></extra>"))
-    fig3.add_hline(y=0.98, line_dash="dot", line_color=BLEU, annotation_text="actions vendues lors de l'IPO",
+    fig3.add_hline(y=1.127, line_dash="dot", line_color=BLEU, annotation_text="actions vendues lors de l'IPO",
                    annotation_font_color=BLEU)
     fig3.add_vrect(x0="2027-05-01", x1="2027-05-20", fillcolor=TURQUOISE, opacity=0.12, line_width=0,
                    annotation_text="mai 2027 : fin du lock-up de 180 jours et ventes possibles pour Google",
@@ -201,8 +207,22 @@ with onglet_ventes:
     mise_en_forme(fig3, 480)
     st.plotly_chart(fig3, width="stretch")
     st.caption("Dates estimées à partir des règles du prospectus (certaines dépendent des dates de publication des résultats).")
-    st.info("La simulation de l'impact d'une vente sur le cours sera ajoutée après la cotation, "
-            "à partir du volume et de la volatilité réels de l'action ANT.")
+    st.subheader("Simulation de l'impact des ventes")
+    etat = resume()
+    c1, c2 = st.columns(2)
+    part = c1.slider("Part de chaque tranche réellement vendue (%)", 5, 100, 25, 5) / 100
+    y = c2.slider("Constante du modèle (Y)", 0.5, 1.5, 1.0, 0.1)
+    sim = simulation(part, etat["volume_moyen_20j"], etat["volatilite_jour"], y)
+    fig8 = go.Figure(go.Bar(x=sim["date_estimee"], y=-sim["impact"] * 100, marker_color=ORANGE, width=8 * 86400000,
+                            customdata=sim[["evenement", "actions_vendues_millions", "seances_pour_vendre"]],
+                            hovertemplate="%{customdata[0]}<br>%{customdata[1]:.0f} M vendues, %{customdata[2]:.0f} séances"
+                                          "<br>impact %{y:.1f} %<extra></extra>"))
+    fig8.update_layout(yaxis_title="Impact estimé sur le cours (%)", showlegend=False)
+    mise_en_forme(fig8, 380)
+    st.plotly_chart(fig8, width="stretch")
+    st.markdown("<p class='note'>Modèle de la racine carrée : volatilité quotidienne x racine(actions vendues / volume quotidien). "
+                "Ordre de grandeur seulement : il ignore la demande nouvelle et l'anticipation des dates connues. "
+                "Une séance = vente limitée à 10 % du volume quotidien.</p>", unsafe_allow_html=True)
 
 # ---------------------------------------------------------------- Prix final et premier jour
 with onglet_jour:
@@ -228,7 +248,7 @@ with onglet_jour:
     st.subheader("Du S-1/A n°2 au prospectus définitif")
     ecarts = pd.DataFrame({
         "Élément": ["Prix", "Actions A émises par la société", "Total offert", "Actions N du placement privé (26 Md$)",
-                    "Base non diluée", "Base diluée"],
+                    "Base non diluée (sans greenshoe)", "Base diluée (sans greenshoe)"],
         "S-1/A n°2": ["70 à 78 $", "801 351 354", "825 000 000", "351 351 350 (à 74 $)", "13 086 672 593 (à 74 $)", "18 012 993 379 (à 74 $)"],
         "424B4": ["83 $", "956 351 354", "980 000 000", f"{definitif['placement_prive_N_actions']:,.0f}".replace(",", " "),
                   f"{definitif['actions_total_apres_ipo']:,.0f}".replace(",", " "), "18 137 587 875"],
@@ -342,5 +362,89 @@ with onglet_spcx:
     st.markdown(
         "<p class='note'>SpaceX possède ses actifs (fusées, satellites) et investit plus que son chiffre d'affaires ; "
         "Anthropic loue sa capacité de calcul et porte 900,9 Md$ d'engagements hors bilan. "
-        "Cinq mois après son IPO, SpaceX cote à peu près son prix d'introduction après être montée à +57 %. "
+        "SpaceX est montée à +57 %, est retombée à 20 % sous son prix d'introduction, puis cotait +14 % au 29/12. "
         "Détail dans docs/05_comparaison_spacex.md.</p>", unsafe_allow_html=True)
+
+# ---------------------------------------------------------------- Combien ça vaut ?
+with onglet_dcf:
+    cours_actuel = dernier_cours()
+    scenarios = {s: prix_scenario(s)["prix"] for s in ["prudent", "central", "haussier"]}
+    v1, v2, v3, v4 = st.columns(4)
+    v1.metric("Cours au 29/12", f"{cours_actuel:.0f} $", "IPO à 83 $", delta_color="off")
+    v2.metric("DCF central", f"{scenarios['central']:.0f} $")
+    v3.metric("DCF pondéré", f"{prix_pondere():.0f} $")
+    mediane = valorisation_par_pairs().query("année == '2027' and statistique == 'médiane'")["prix"].iloc[0]
+    v4.metric("Comparables (médiane 2027)", f"{mediane:.0f} $")
+
+    reperes = {"IPO": 83, "DCF prudent": scenarios["prudent"], "Comparables 2027": mediane,
+               "DCF central": scenarios["central"], "DCF pondéré": prix_pondere(), "Marché": cours_actuel,
+               "DCF haussier": scenarios["haussier"]}
+    fig9 = go.Figure(go.Bar(x=list(reperes), y=list(reperes.values()),
+                            marker_color=[GRIS, ORANGE, BLEU, BLEU, BLEU, TURQUOISE, ORANGE],
+                            text=[f"{v:.0f} $" for v in reperes.values()], textposition="outside", cliponaxis=False))
+    fig9.update_layout(yaxis_title="$ par action", showlegend=False)
+    mise_en_forme(fig9, 400)
+    st.plotly_chart(fig9, width="stretch")
+
+    st.subheader("Essaie tes hypothèses")
+    h1, h2, h3 = st.columns(3)
+    choix = h1.selectbox("Scénario", ["prudent", "central", "haussier"], index=1)
+    taux = h2.slider("Coût du capital (%)", 9.0, 15.0, round(cout_du_capital() * 100, 2), 0.01) / 100
+    facteur = h3.slider("Chiffre d'affaires (% du scénario)", 50, 150, 100, 5) / 100
+    res = prix_scenario(choix, taux, facteur_ca=facteur)
+    r1, r2 = st.columns(2)
+    r1.metric("Valeur par action", f"{res['prix']:.0f} $")
+    r2.metric("Part venant de la valeur terminale", f"{res['part_valeur_terminale']:.0%}")
+    h = hypotheses(choix)
+    fig10 = go.Figure()
+    fig10.add_trace(go.Bar(x=h.index, y=h["chiffre_affaires_mds"] * facteur, name="Chiffre d'affaires", marker_color=BLEU))
+    fig10.add_trace(go.Bar(x=h.index, y=h["chiffre_affaires_mds"] * facteur * h["marge_flux_disponible"],
+                           name="Flux disponible", marker_color=ORANGE))
+    fig10.update_layout(barmode="group", yaxis_title="Milliards de $")
+    mise_en_forme(fig10, 380)
+    st.plotly_chart(fig10, width="stretch")
+
+    g1, g2 = st.columns(2)
+    with g1:
+        st.markdown("**Sensibilité du scénario central ($ par action)**")
+        s = sensibilite()
+        s.index = [f"CMPC {t:.0%}" for t in s.index]
+        s.columns = [f"marge {m:.0%}" for m in s.columns]
+        st.dataframe(s.round(0).astype(int), width="stretch")
+    with g2:
+        st.markdown("**DCF inversé : CA nécessaire en 2031**")
+        inverse = pd.DataFrame([(f"{p:.0f} $", f"{facteur_ca_implicite(p) * 620:.0f} Md$") for p in (83, cours_actuel)],
+                               columns=["Prix", "CA 2031 nécessaire"])
+        st.dataframe(inverse, hide_index=True, width="stretch")
+    with st.expander("Multiples des comparables"):
+        p = tableau_pairs()[["societe", "ve_ca_2026", "ve_ca_2027", "croissance_2027"]]
+        st.dataframe(p.round(2), hide_index=True, width="stretch")
+        st.caption(f"Anthropic au cours actuel : {multiple_implicite(cours_actuel, '2026'):.1f} x le CA 2026, "
+                   f"{multiple_implicite(cours_actuel, '2027'):.1f} x le CA 2027.")
+
+# ---------------------------------------------------------------- Depuis l'introduction
+with onglet_suivi:
+    etat = resume()
+    d1, d2, d3, d4 = st.columns(4)
+    d1.metric("Depuis l'IPO", f"{etat['depuis_ipo']:+.0%}")
+    d2.metric("Volatilité annualisée", f"{etat['volatilite']:.0%}", f"Nasdaq 100 : {etat['volatilite_qqq']:.0%}", delta_color="off")
+    d3.metric("Bêta", f"{etat['beta']:.2f}", f"erreur type {etat['beta_erreur_type']:.2f}", delta_color="off")
+    d4.metric("Volume moyen 20 jours", f"{etat['volume_moyen_20j'] / 1e6:.0f} M")
+
+    cours_ant = charger_cours(chemin_cours("ANT"))
+    fig11 = go.Figure(go.Candlestick(x=cours_ant.index, open=cours_ant["Open"], high=cours_ant["High"],
+                                     low=cours_ant["Low"], close=cours_ant["Close"],
+                                     increasing_line_color=TURQUOISE, decreasing_line_color=ORANGE, name="ANT"))
+    fig11.add_hline(y=83, line_dash="dot", line_color=GRIS, annotation_text="prix d'IPO")
+    for date, texte in [("2026-12-15", "1er déblocage"), ("2026-12-21", "Nasdaq 100")]:
+        fig11.add_vline(x=date, line_dash="dot", line_color=BLEU)
+        fig11.add_annotation(x=date, y=1.02, yref="paper", text=texte, showarrow=False, font=dict(color=BLEU))
+    fig11.update_layout(yaxis_title="$ par action", xaxis_rangeslider_visible=False, showlegend=False)
+    mise_en_forme(fig11, 450)
+    st.plotly_chart(fig11, width="stretch")
+    ev = rendement_anormal(rendements("ANT"), rendements("QQQ"), "2026-12-15")
+    st.markdown(
+        f"<p class='note'>Autour du premier déblocage (15/12), rendement par rapport au Nasdaq 100 : "
+        f"{ev['avant']:+.1%} sur les 5 séances avant, {ev['jour']:+.1%} le jour, {ev['apres']:+.1%} sur les 5 séances après. "
+        "La volatilité est trop forte, et l'entrée dans le Nasdaq 100 trop proche, pour isoler l'effet du déblocage.</p>",
+        unsafe_allow_html=True)

@@ -1,0 +1,12 @@
+ticker,societe,valeur_entreprise_mds,ca_2026e_mds,ca_2027e_mds,marge_exploitation,date,source
+NVDA,Nvidia,3324.6,423.37,726.86,0.6608,2026-12-29,yfinance (consensus analystes)
+MSFT,Microsoft,3513.2,396.07,478.36,0.471,2026-12-29,yfinance (consensus analystes)
+GOOGL,Alphabet,3470.5,499.62,639.77,0.3332,2026-12-29,yfinance (consensus analystes)
+AMZN,Amazon,3153.8,829.25,960.94,0.1309,2026-12-29,yfinance (consensus analystes)
+META,Meta,1896.2,256.86,313.42,0.3778,2026-12-29,yfinance (consensus analystes)
+PLTR,Palantir,488.1,8.55,13.26,0.4564,2026-12-29,yfinance (consensus analystes)
+SNOW,Snowflake,109.4,6.46,8.47,-0.19,2026-12-29,yfinance (consensus analystes)
+CRWD,CrowdStrike,266.7,6.08,7.54,-0.0126,2026-12-29,yfinance (consensus analystes)
+DDOG,Datadog,66.3,4.53,5.54,0.0236,2026-12-29,yfinance (consensus analystes)
+NET,Cloudflare,140.7,2.99,4.19,-0.0789,2026-12-29,yfinance (consensus analystes)
+SPCX,SpaceX,2047.6,49.16,185.09,0.0179,2026-12-29,yfinance (consensus analystes)

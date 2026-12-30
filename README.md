@@ -27,21 +27,34 @@ Ce projet a pour but de suivre le processus de valorisation durant l'introductio
 - [X] Prospectus définitif : écarts avec le S-1/A expliqués, premier jour de cotation (`docs/04_ipo_definitive_et_premier_jour.md`)
 - [X] Comparaison avec l'IPO de SpaceX de juin 2026 (`docs/05_comparaison_spacex.md`)
 - [X] Dashboard interactif : valorisation, premier jour, diagnostic financier, gouvernance, ventes futures, comparaison avec SpaceX
-- [ ] Valorisation par les comparables boursiers et par les flux de trésorerie actualisés
-- [ ] Simulation de l'impact des ventes futures, calibrée sur le volume et la volatilité réels de l'action ANT
-- [ ] Suivi du cours après le premier jour (volatilité, bêta, fins de lock-up)
+- [X] Valorisation par les comparables boursiers et par les flux de trésorerie actualisés (`docs/06_valorisation.md`)
+- [X] Simulation de l'impact des ventes futures, calibrée sur le volume et la volatilité réels de l'action ANT (`docs/07_suivi_et_ventes_futures.md`)
+- [X] Suivi du cours après le premier jour : volatilité, bêta, premier déblocage (`docs/07_suivi_et_ventes_futures.md`)
+- [X] Conclusion (`docs/08_conclusion.md`)
 
 ## Résultats
+
+### Conclusion (données au 29/12/2026)
+
+| Repère | Prix par action |
+|---|---|
+| Prix d'IPO | 83 $ |
+| Comparables, médiane VE / CA 2027 | 94 $ |
+| DCF, scénarios prudent / central / haussier | 43 $ / 115 $ / 277 $ |
+| DCF pondéré (25 % / 50 % / 25 %) | 138 $ |
+| Cours du 29/12/2026 | 150,34 $ |
+
+Le prix d'introduction laissait une marge. Le cours actuel suppose que le scénario central soit nettement dépassé. Détail et limites dans `docs/08_conclusion.md`.
 
 ### Au prix final (prospectus définitif du 19/11/2026)
 
 | | Anthropic (ANT) | SpaceX (SPCX) |
 |---|---|---|
 | Prix d'IPO | 83 $ (au-dessus de la fourchette 70 à 78 $) | 135 $ |
-| Capitalisation, base non diluée | 1 097 milliards de dollars | 1 776 milliards de dollars |
-| Capitalisation, base diluée | 1 505 milliards de dollars | 1 857 milliards de dollars |
+| Capitalisation, base non diluée | 1 109 milliards de dollars | 1 776 milliards de dollars |
+| Capitalisation, base diluée | 1 518 milliards de dollars | 1 857 milliards de dollars |
 | Rendement du premier jour (clôture) | +17,1 % | +19,2 % |
-| Argent laissé sur la table | 13,9 milliards de dollars | 16,6 milliards de dollars |
+| Argent laissé sur la table | 16,0 milliards de dollars | 16,6 milliards de dollars |
 | Capitalisation diluée / CA des 12 derniers mois | environ 43 x | environ 96 x |
 | Contrôle des droits de vote | 7 cofondateurs, environ 61 % | Elon Musk, 82,4 % |
 
@@ -94,6 +107,10 @@ pip install -r requirements.txt
 python src/valorisation.py
 python src/finances.py
 python src/comparaison.py
+python src/comparables.py
+python src/dcf.py
+python src/suivi.py
+python src/ventes.py
 pytest
 streamlit run app/app.py
 ```

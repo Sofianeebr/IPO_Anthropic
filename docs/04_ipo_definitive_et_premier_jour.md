@@ -35,10 +35,10 @@ Base diluée : modèle 17 982 460 989, réel 18 137 587 875, écart 155 126 886,
 
 ## 3. Valorisation au prix final
 
-| À 83 $ | Actions | Capitalisation |
+| À 83 $ | Sans greenshoe | Avec greenshoe (exercée le 20/11) |
 |---|---|---|
-| Base non diluée | 13 219 642 276 | 1 097 Md$ |
-| Base diluée | 18 137 587 875 | **1 505 Md$** |
+| Base non diluée | 13 219 642 276 soit 1 097 Md$ | 13 366 642 276 soit 1 109 Md$ |
+| Base diluée | 18 137 587 875 soit 1 505 Md$ | 18 284 587 875 soit **1 518 Md$** |
 
 ## 4. Premier jour (19/11/2026)
 
@@ -47,10 +47,10 @@ Base diluée : modèle 17 982 460 989, réel 18 137 587 875, écart 155 126 886,
 | Ouverture | 111,50 $ (+34,3 %) |
 | Plus haut / plus bas | 115,10 $ / 92,72 $ |
 | Clôture | 97,17 $ (**+17,1 %**) |
-| Volume | 853 millions d'actions, soit 87 % des actions offertes |
+| Volume | 857 millions d'actions, soit 76 % des actions vendues (greenshoe comprise) |
 | Capitalisation diluée à la clôture | **1 762 Md$** |
 
-**Argent laissé sur la table** = (clôture moins prix d'IPO) x actions offertes = 14,17 $ x 980 millions = **13,9 Md$**. C'est la valeur que la société et les vendeurs auraient pu capter avec un prix plus proche du cours de marché. S'y ajoutent environ 4,4 Md$ de gain latent pour les partenaires du placement privé, qui ont payé 83 $ eux aussi.
+**Argent laissé sur la table** = (clôture moins prix d'IPO) x actions vendues = 14,17 $ x 1 127 millions (greenshoe comprise) = **16,0 Md$**. C'est la valeur que la société et les vendeurs auraient pu capter avec un prix plus proche du cours de marché. S'y ajoutent environ 4,4 Md$ de gain latent pour les partenaires du placement privé, qui ont payé 83 $ eux aussi.
 
 **Lecture du parcours de la journée.** L'ouverture à +34 % puis la clôture à +17 % montrent que les premiers acheteurs ont payé trop cher par rapport à l'équilibre trouvé en fin de séance. Le prix de 83 $ était donc sous-évalué par rapport au marché, mais moins que ne le suggère l'ouverture.
 
@@ -58,5 +58,5 @@ Ordres de grandeur pour comparer : la décote moyenne des IPO américaines au pr
 
 ## 5. Limites
 
-* Un seul jour de cotation : la greenshoe n'est pas encore exercée, et le prix d'équilibre peut encore beaucoup bouger.
+* La greenshoe (147 millions d'actions) a été exercée en totalité le 20/11. La suite du parcours est dans `07_suivi_et_ventes_futures.md`.
 * Le volume du premier jour inclut des allers-retours d'investisseurs institutionnels (flipping), il ne mesure pas l'appétit de long terme.

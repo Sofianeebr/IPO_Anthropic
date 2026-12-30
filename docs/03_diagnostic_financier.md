@@ -104,7 +104,7 @@ Un ratio très supérieur à 1 signifie que la société construit son outil de 
 * La perte nette est trompeuse ; il faut lire le résultat d'exploitation et les flux de trésorerie.
 * Le principal risque financier est hors bilan : les 900,9 Md$ d'engagements de calcul supposent que le CA continue de croître.
 
-| Multiple (prix d'IPO 83 $, base diluée, capitalisation 1 505 Md$) | Valeur |
+| Multiple (prix d'IPO 83 $, base diluée, capitalisation 1 518 Md$, greenshoe comprise) | Valeur |
 |---|---|
 | sur CA des 12 derniers mois (35,3 Md$) | environ 43 x |
 | sur CA du T3 annualisé (67,8 Md$) | environ 22 x |
