@@ -23,11 +23,6 @@ Ce projet a pour but de suivre le processus de valorisation durant l'introductio
 - [X] Valorisation en base totalement diluée
 - [X] Analyse des classes d'actions : qui possède et qui décide (`docs/02_gouvernance_et_repartition.md`)
 - [X] Analyse du placement privé et du calendrier des ventes futures (`docs/02_gouvernance_et_repartition.md`)
-<<<<<<< HEAD
-- [ ] Valorisation par les comparables et par les flux de trésorerie actualisés
-- [ ] Réaction du marché après la cotation
-- [ ] Dashboard interactif : valorisation selon le prix, répartition du capital et des droits de vote, simulation de l'impact des ventes futures sur le cours
-=======
 - [X] Diagnostic financier selon la méthode d'analyse financière : croissance, marges, CAF, BFR, investissements, financement (`docs/03_diagnostic_financier.md`)
 - [X] Prospectus définitif : écarts avec le S-1/A expliqués, premier jour de cotation (`docs/04_ipo_definitive_et_premier_jour.md`)
 - [X] Comparaison avec l'IPO de SpaceX de juin 2026 (`docs/05_comparaison_spacex.md`)
@@ -35,7 +30,6 @@ Ce projet a pour but de suivre le processus de valorisation durant l'introductio
 - [ ] Valorisation par les comparables boursiers et par les flux de trésorerie actualisés
 - [ ] Simulation de l'impact des ventes futures, calibrée sur le volume et la volatilité réels de l'action ANT
 - [ ] Suivi du cours après le premier jour (volatilité, bêta, fins de lock-up)
->>>>>>> 4b2fb6d06094d013f6539c3a64f4024736e133f5
 
 ## Résultats
 
